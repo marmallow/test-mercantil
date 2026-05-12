@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test — Derecho Mercantil I</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #f5f0e8;
+    --accent: #8b1a1a;
+    --accent-light: #c0392b;
+    --gold: #b8860b;
+    --correct: #1a5c2a;
+    --wrong: #7a1515;
+    --correct-bg: #e8f5ec;
+    --wrong-bg: #f5e8e8;
+    --border: #c8b89a;
+    --muted: #6b5b45;
+    --card-bg: #fffdf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 40px,
+      rgba(255,255,255,.03) 40px, rgba(255,255,255,.03) 41px
+    );
+  }
+  .header-inner { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+  header .eyebrow {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+    font-style: italic;
+    letter-spacing: .15em;
+    font-size: .8rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: .75rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+  header h1 span { color: var(--gold); }
+  header p {
+    margin-top: .9rem;
+    font-size: .95rem;
+    color: #c8bfb0;
+    font-weight: 300;
+  }
+
+  /* ── SCORE BAR ── */
+  #scorebar {
+    background: var(--ink);
+    border-top: 1px solid #333;
+    padding: .6rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+  .score-item {
+    display: flex; align-items: center; gap: .5rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: .85rem;
+    color: #aaa;
+  }
+  .score-item strong { color: var(--paper); font-size: 1.1rem; }
+  .score-item.correct strong { color: #4caf50; }
+  .score-item.wrong strong { color: #ef5350; }
+  .score-item.pending strong { color: var(--gold); }
+
+  /* ── MAIN ── */
+  main { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* ── SECTION LABELS ── */
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 2.5rem 0 1.2rem;
+  }
+  .section-header::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-label {
+    font-family: 'Playfair Display', serif;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+    padding: .3rem .8rem;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+  }
+  .section-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── QUESTION CARD ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.6rem 1.8rem;
+    margin-bottom: 1.1rem;
+    transition: box-shadow .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .card:hover { box-shadow: 0 3px 10px rgba(0,0,0,.09); }
+
+  .question-num {
+    font-family: 'Playfair Display', serif;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .55rem;
+  }
+  .question-text {
+    font-size: 1.01rem;
+    line-height: 1.6;
+    font-weight: 400;
+    margin-bottom: 1.1rem;
+    color: var(--ink);
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: .5rem; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .7rem .9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    font-size: .93rem;
+    line-height: 1.5;
+    user-select: none;
+  }
+  .option:hover { background: #f0ebe0; border-color: #b8a88a; }
+  .option-letter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--accent);
+    min-width: 1.2rem;
+    margin-top: .05rem;
+  }
+  .option.selected { background: #ede8dc; border-color: var(--muted); }
+  .option.correct-answer {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .option.correct-answer .option-letter { color: var(--correct); }
+  .option.wrong-answer {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+    text-decoration: line-through;
+    opacity: .8;
+  }
+  .option.correct-answer .option-letter::after,
+  .option.wrong-answer .option-letter::after { content: ''; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: .9rem;
+    padding: .65rem 1rem;
+    border-radius: 3px;
+    font-size: .875rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.bad { background: var(--wrong-bg); color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  /* ── ANSWERED indicator ── */
+  .card.answered { border-left: 3px solid var(--gold); }
+  .card.answered-correct { border-left: 3px solid var(--correct); }
+  .card.answered-wrong { border-left: 3px solid var(--wrong); }
+
+  /* ── RESULTS ── */
+  #results-panel {
+    display: none;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 6px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+  #results-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: .5rem;
+  }
+  #results-panel .grade {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin: .5rem 0;
+  }
+  #results-panel p { color: #bbb; font-size: .95rem; margin-top: .4rem; }
+  #restart-btn {
+    margin-top: 1.5rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: .75rem 2rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: .9rem;
+    cursor: pointer;
+    border-radius: 3px;
+    letter-spacing: .05em;
+    transition: background .2s;
+  }
+  #restart-btn:hover { background: var(--accent-light); }
+
+  /* ── ANSWER SHEET (at bottom) ── */
+  #answer-sheet {
+    margin-top: 3rem;
+    border-top: 2px solid var(--border);
+    padding-top: 2rem;
+  }
+  #answer-sheet h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+    color: var(--accent);
+  }
+  .answer-row {
+    display: flex;
+    gap: .5rem;
+    align-items: baseline;
+    padding: .4rem 0;
+    border-bottom: 1px dotted var(--border);
+    font-size: .88rem;
+    line-height: 1.4;
+  }
+  .answer-row:last-child { border-bottom: none; }
+  .answer-num {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 2.2rem;
+  }
+  .answer-correct { color: var(--correct); font-weight: 600; }
+
+  /* progress bar */
+  #progress-wrap { margin-top: .5rem; background: #333; height: 3px; border-radius: 2px; }
+  #progress-bar { height: 3px; background: var(--gold); border-radius: 2px; transition: width .3s; width: 0%; }
+
+  @media(max-width:600px){
+    .card { padding: 1.2rem 1rem; }
+    header h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="eyebrow">Curso 2025–2026</div>
+    <h1>Derecho <span>Mercantil</span> I</h1>
+    <p>Test de autoevaluación completo · Lecciones 14–26 · 80 preguntas</p>
+    <div id="progress-wrap" style="margin-top:1.2rem"><div id="progress-bar"></div></div>
+  </div>
+</header>
+
+<div id="scorebar">
+  <div class="score-item correct">✓ Correctas: <strong id="sc-correct">0</strong></div>
+  <div class="score-item wrong">✗ Incorrectas: <strong id="sc-wrong">0</strong></div>
+  <div class="score-item pending">◎ Pendientes: <strong id="sc-pending">80</strong></div>
+  <div class="score-item">Puntuación: <strong id="sc-pct">—</strong></div>
+</div>
+
+<main id="quiz-main">
+  <!-- Questions injected by JS -->
+</main>
+
+<div id="answer-sheet">
+  <h2>📋 Hoja de respuestas correctas</h2>
+  <div id="answer-list"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ══ LECCIÓN 14 — Teoría general ══
+  {
+    section: "Lección 14 · Teoría General de las Sociedades",
+    q: "Según el art. 1665 del Código Civil, ¿cuáles son los elementos esenciales del concepto de sociedad?",
+    opts: ["Forma jurídica, objeto mercantil y registro público","Origen negocial y fin común promovido por los socios","Patrimonio social, personalidad jurídica y objeto lícito","Escritura pública, inscripción registral y pluralidad de socios"],
+    ans: 1,
+    exp: "El art. 1665 CC define la sociedad como contrato (origen negocial) por el que personas se obligan a poner en común bienes/industria con ánimo de repartir ganancias (fin común)."
+  },
+  {
+    section: "Lección 14 · Teoría General de las Sociedades",
+    q: "El negocio fundacional se caracteriza como un 'negocio de organización'. ¿Cuál de las siguientes es una consecuencia directa de esa caracterización?",
+    opts: ["Se aplica la exceptio non adimpleti contractus","Se admite el incumplimiento resolutorio típico","No cabe la exceptio non adimpleti contractus","La titularidad de las acciones corresponde a cada socio individualmente"],
+    ans: 2,
+    exp: "Al ser un negocio de organización y no de intercambio bilateral, no es aplicable la excepción de incumplimiento del contrato ni el incumplimiento resolutorio."
+  },
+  {
+    section: "Lección 14 · Teoría General de las Sociedades",
+    q: "¿Qué es la causa del contrato de sociedad según la teoría general?",
+    opts: ["El objeto social, es decir, la actividad que desarrollará la sociedad","Las aportaciones que realizan los socios al patrimonio común","El fin común perseguido por los socios a través del objeto social","La obtención de beneficios por parte de los administradores"],
+    ans: 2,
+    exp: "La causa del contrato de sociedad es el fin común perseguido por los socios mediante el desarrollo de la actividad descrita en el objeto social. Fin social ≠ objeto social."
+  },
+  {
+    section: "Lección 14 · Teoría General de las Sociedades",
+    q: "En el sistema español, ¿cómo incide el objeto social en la capacidad de la sociedad y en el poder de representación de los administradores?",
+    opts: ["Limita tanto la capacidad de la sociedad como el poder de los administradores (sistema ultra vires)","No limita ni la capacidad ni el poder de los administradores","No limita la capacidad de la sociedad pero sí el ámbito del poder de representación de los administradores","Limita la capacidad de la sociedad pero no el poder de los administradores"],
+    ans: 2,
+    exp: "El sistema español es intermedio: el objeto no limita la capacidad general de la sociedad, pero sí delimita el ámbito del poder de representación de los administradores."
+  },
+  {
+    section: "Lección 14 · Teoría General de las Sociedades",
+    q: "¿Qué diferencia hay entre personalidad jurídica y persona jurídica?",
+    opts: ["Son conceptos idénticos en el ordenamiento español","La personalidad jurídica es el grado máximo de subjetivación; la persona jurídica es cualquier sujeto de derecho","Todas las sociedades externas tienen personalidad jurídica pero no todas son personas jurídicas en sentido pleno","Solo las SA y SRL tienen personalidad jurídica; las sociedades personalistas carecen de ella"],
+    ans: 2,
+    exp: "Conforme al art. 116 Ccom, todas las sociedades externas tienen personalidad jurídica. La persona jurídica es el grado máximo (sujeto plenamente independiente). Las personalistas tienen personalidad pero no plena autonomía patrimonial."
+  },
+  {
+    section: "Lección 14 · Teoría General de las Sociedades",
+    q: "¿Cuáles son los requisitos específicos de las aportaciones de los socios al contrato de sociedad?",
+    opts: ["Ser determinadas, posibles y lícitas","Ser adecuadas al fin social y a la configuración patrimonial del tipo societario","Las dos anteriores: generales (determinadas, posibles, lícitas) y específicas (adecuadas al fin y al tipo)","Solo deben ser lícitas y en metálico"],
+    ans: 2,
+    exp: "Las aportaciones tienen requisitos generales (determinadas, posibles, lícitas) y específicos (adecuadas al fin social y a la configuración patrimonial del tipo elegido)."
+  },
+
+  // ══ LECCIÓN 15 — Sociedades personalistas ══
+  {
+    section: "Lección 15 · Sociedades Personalistas",
+    q: "¿Cómo responden los socios de la sociedad colectiva por las deudas sociales (art. 127 Ccom)?",
+    opts: ["Limitada al importe de su aportación","Ilimitada, solidaria y subsidiaria respecto a la sociedad","Ilimitada, mancomunada y directa","Solo responden con los bienes sociales"],
+    ans: 1,
+    exp: "Art. 127 Ccom: los socios colectivos responden personal, solidaria y subsidiariamente (beneficio de excusión) con todos sus bienes por las deudas sociales."
+  },
+  {
+    section: "Lección 15 · Sociedades Personalistas",
+    q: "En la sociedad comanditaria, ¿qué prohibición específica tienen los socios comanditarios?",
+    opts: ["Participar en los beneficios sociales","Transmitir su posición a terceros sin consentimiento","Realizar cualquier actividad de administración, ni siquiera como apoderados (art. 148 Ccom)","Concurrir a la junta general de socios"],
+    ans: 2,
+    exp: "Art. 148 Ccom: los socios comanditarios no pueden hacer actividad alguna de administración, ni siquiera como apoderados generales o especiales."
+  },
+  {
+    section: "Lección 15 · Sociedades Personalistas",
+    q: "Las cuentas en participación se caracterizan por ser una sociedad:",
+    opts: ["Externa con personalidad jurídica propia y razón social registrada","Oculta, sin razón social ni inscripción registral, en la que el gestor actúa en nombre propio","Con responsabilidad limitada para todos sus partícipes","Que requiere escritura pública e inscripción constitutiva en el RM"],
+    ans: 1,
+    exp: "Art. 241 Ccom: las cuentas en participación son una sociedad oculta (interna). El gestor actúa en su propio nombre; no hay razón social ni personalidad jurídica propia."
+  },
+  {
+    section: "Lección 15 · Sociedades Personalistas",
+    q: "¿Puede la sociedad colectiva ser unipersonal?",
+    opts: ["Sí, siempre que así lo prevean los estatutos","Sí, si el único socio aporta tanto capital como industria","No, porque sus caracteres (responsabilidad ilimitada y vínculos personales) lo impiden","Sí, en virtud de la reforma de 2011"],
+    ans: 2,
+    exp: "La sociedad colectiva no puede ser unipersonal. Su naturaleza personalista, basada en la responsabilidad ilimitada de todos los socios y en los vínculos intuitu personae, exige pluralidad de socios."
+  },
+  {
+    section: "Lección 15 · Sociedades Personalistas",
+    q: "En las cuentas en participación, ¿cuál es la principal obligación del gestor frente al partícipe?",
+    opts: ["Inscribir el contrato en el Registro Mercantil","Responder ilimitadamente de las pérdidas","Rendir cuentas al partícipe (art. 243 Ccom)","Publicar los resultados en el BORME"],
+    ans: 2,
+    exp: "Art. 243 Ccom: el gestor debe rendir cuentas al partícipe de la marcha del negocio y devolver la aportación minorada o incrementada según los resultados."
+  },
+
+  // ══ LECCIÓN 16 — Sociedades de capital ══
+  {
+    section: "Lección 16 · Sociedades de Capital — Rasgos Generales",
+    q: "¿Cuál es el capital social mínimo exigido legalmente para una Sociedad Anónima y para una SRL en régimen general?",
+    opts: ["SA: 30.000 €, SRL: 3.000 €","SA: 60.000 €, SRL: 3.000 €","SA: 60.000 €, SRL: 1.000 €","SA: 120.000 €, SRL: 3.000 €"],
+    ans: 1,
+    exp: "Art. 4 LSC: SA mínimo 60.000 €; SRL régimen general 3.000 € (existe régimen especial con mínimo de 1 €)."
+  },
+  {
+    section: "Lección 16 · Sociedades de Capital — Rasgos Generales",
+    q: "¿Cuál de estas afirmaciones describe correctamente el principio de correspondencia mínima del capital social?",
+    opts: ["El capital social debe coincidir siempre con el patrimonio neto de la sociedad","Al capital social ha de corresponder, como mínimo, un patrimonio real de valor equivalente","El capital social puede ser inferior al patrimonio siempre que los estatutos lo prevean","El capital social es una cifra meramente declarativa sin efectos patrimoniales"],
+    ans: 1,
+    exp: "El principio de correspondencia mínima exige que exista patrimonio social equivalente al capital. Para garantizarlo, la ley prohíbe emisiones bajo par, exige valoración de aportaciones no dinerarias y limita la distribución de dividendos."
+  },
+  {
+    section: "Lección 16 · Sociedades de Capital — Rasgos Generales",
+    q: "¿Qué dos funciones cumple el capital social?",
+    opts: ["Función de garantía ante acreedores y función de retención patrimonial","Función de unidad de medida y función de retención o garantía","Función de financiación y función tributaria","Función organizativa y función publicitaria"],
+    ans: 1,
+    exp: "El capital social cumple la función de unidad de medida (determina la posición del socio) y la función de retención o garantía (cifra de retención que protege a los acreedores)."
+  },
+  {
+    section: "Lección 16 · Sociedades de Capital — Rasgos Generales",
+    q: "¿Cómo se diferencia el capital social del patrimonio social?",
+    opts: ["Son conceptos equivalentes que representan lo mismo","El capital es una cláusula estatutaria con un valor aritmético fijo; el patrimonio es el conjunto de bienes y derechos en un momento dado","El patrimonio es siempre superior al capital","El capital varía diariamente con la actividad de la empresa"],
+    ans: 1,
+    exp: "El capital social es una cláusula contractual con un valor aritmético fijo en los estatutos. El patrimonio social es la realidad económica cambiante (conjunto de bienes y derechos en cada momento)."
+  },
+
+  // ══ LECCIÓN 17 — Fundación SA/SL ══
+  {
+    section: "Lección 17 · Fundación de Sociedades de Capital",
+    q: "¿Cuál es el efecto principal de la declaración de nulidad de una sociedad de capital ya inscrita?",
+    opts: ["La nulidad retroactiva que invalida todos los contratos celebrados","La apertura de la fase de liquidación de la sociedad","La responsabilidad ilimitada de todos los socios fundadores","La transformación automática en sociedad colectiva"],
+    ans: 1,
+    exp: "Art. 57 LSC: la nulidad no produce efectos retroactivos. Su principal efecto es abrir la fase de liquidación, protegiendo así a los terceros que contrataron con la sociedad."
+  },
+  {
+    section: "Lección 17 · Fundación de Sociedades de Capital",
+    q: "¿Cuál de las siguientes NO es causa de nulidad de la sociedad de capital según el art. 56 LSC?",
+    opts: ["Objeto social ilícito o contrario al orden público","Incapacidad de todos los socios fundadores","Falta de desembolso mínimo del capital","Ausencia de cláusula de duración de la sociedad en los estatutos"],
+    ans: 3,
+    exp: "La ausencia de cláusula de duración no figura entre las causas tasadas de nulidad del art. 56 LSC. La nulidad societaria opera solo por las causas legalmente previstas (numerus clausus)."
+  },
+  {
+    section: "Lección 17 · Fundación de Sociedades de Capital",
+    q: "¿Qué tipo de fundación es exclusiva de las Sociedades Anónimas?",
+    opts: ["Fundación simultánea","Fundación sucesiva","Fundación unipersonal","Fundación por suscripción privada"],
+    ans: 1,
+    exp: "La fundación sucesiva (o por suscripción pública) es exclusiva de las SA. En ella, los fundadores formulan un programa de fundación, se suscriben acciones y se celebra una junta constituyente."
+  },
+  {
+    section: "Lección 17 · Fundación de Sociedades de Capital",
+    q: "¿Qué carácter tiene la inscripción en el Registro Mercantil para las sociedades de capital?",
+    opts: ["Meramente declarativo, como en las sociedades personalistas","Constitutivo: la sociedad adquiere personalidad jurídica plena con la inscripción","Facultativo; la sociedad puede operar sin inscribirse","Solo es obligatoria para las SA, no para las SRL"],
+    ans: 1,
+    exp: "Para las sociedades de capital, la inscripción en el RM tiene carácter constitutivo: la sociedad adquiere su personalidad jurídica plena en el momento de la inscripción."
+  },
+  {
+    section: "Lección 17 · Fundación de Sociedades de Capital",
+    q: "¿Qué menciones necesarias deben figurar en los estatutos de toda sociedad de capital (art. 23 LSC)?",
+    opts: ["Solo denominación social y objeto","Denominación, objeto, domicilio, capital social y número de acciones/participaciones, entre otras","Solo domicilio y capital social","Únicamente la identidad de los socios fundadores"],
+    ans: 1,
+    exp: "Art. 23 LSC: los estatutos deben contener: denominación, objeto, domicilio, capital social, número de acciones/participaciones, estructura del órgano de administración, entre otras cláusulas necesarias."
+  },
+
+  // ══ LECCIÓN 18 — Acciones, participaciones y socios ══
+  {
+    section: "Lección 18 · Acciones, Participaciones y Socios",
+    q: "¿Cuál es la diferencia fundamental entre la acción y la participación social respecto a su naturaleza jurídica?",
+    opts: ["Las participaciones son valores mobiliarios; las acciones no","Las acciones son también valores mobiliarios; las participaciones carecen expresamente de ese carácter (art. 92 LSC)","Ambas son valores mobiliarios pero con diferente régimen de transmisión","No hay diferencia en su naturaleza jurídica"],
+    ans: 1,
+    exp: "Art. 92 LSC: la acción es un valor mobiliario (se incorpora a título o anotación en cuenta). La participación social excluye expresamente el carácter de valor mobiliario, lo que dificulta su negociación."
+  },
+  {
+    section: "Lección 18 · Acciones, Participaciones y Socios",
+    q: "Las participaciones/acciones sin voto tienen derecho a un dividendo mínimo anual. ¿Qué ocurre si la sociedad no lo paga?",
+    opts: ["El socio sin voto pierde sus participaciones automáticamente","El titular recupera el derecho de voto hasta que el dividendo sea íntegramente satisfecho","La sociedad incurre inmediatamente en causa de disolución","No hay consecuencia jurídica hasta que pasen tres ejercicios"],
+    ans: 1,
+    exp: "Art. 99.2 LSC: si la sociedad no paga el dividendo mínimo garantizado, los titulares de participaciones/acciones sin voto recuperan el derecho de voto hasta que se satisfaga íntegramente."
+  },
+  {
+    section: "Lección 18 · Acciones, Participaciones y Socios",
+    q: "¿Cuál es el límite máximo del valor nominal de las acciones o participaciones sin voto?",
+    opts: ["Un tercio del capital social desembolsado","La mitad del capital social desembolsado","Dos tercios del capital social desembolsado","No existe límite legal"],
+    ans: 1,
+    exp: "Art. 98 LSC: el valor nominal total de las participaciones/acciones sin voto no puede exceder de la mitad del capital social desembolsado."
+  },
+  {
+    section: "Lección 18 · Acciones, Participaciones y Socios",
+    q: "¿Cuáles son los derechos mínimos que corresponden a todo socio de una sociedad de capital según el art. 93 LSC?",
+    opts: ["Solo derecho de voto y derecho al dividendo","Participar en beneficios, participar en el patrimonio de liquidación, suscripción preferente, asistencia a la junta y voto, e información","Solo derechos económicos (dividendo y cuota de liquidación)","Solo derechos políticos (voto e información)"],
+    ans: 1,
+    exp: "Art. 93 LSC enumera: derecho a participar en beneficios, en el patrimonio resultante de la liquidación, de suscripción preferente en nuevas emisiones, y derechos políticos: asistencia, voto e información."
+  },
+  {
+    section: "Lección 18 · Acciones, Participaciones y Socios",
+    q: "En la SA, ¿qué porcentaje del capital social puede adquirir la sociedad en concepto de acciones propias como regla general (adquisición derivativa)?",
+    opts: ["Hasta el 10%","Hasta el 20%","Hasta el 33%","Hasta el 50%"],
+    ans: 1,
+    exp: "Art. 146 LSC: la SA puede adquirir acciones propias hasta un máximo del 20% del capital social, con autorización de la junta general y cumpliendo los demás requisitos del precepto."
+  },
+
+  // ══ LECCIÓN 19 — Junta General ══
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Con qué antelación mínima debe publicarse la convocatoria de la junta general en una SA?",
+    opts: ["15 días","Un mes","45 días","8 días"],
+    ans: 1,
+    exp: "Art. 176 LSC: en la SA, el anuncio de convocatoria debe publicarse con al menos un mes de antelación a la fecha de celebración en primera convocatoria."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Cuál es la forma ordinaria (preferente) de convocar la junta general según el art. 173 LSC?",
+    opts: ["Publicación en el BORME y en un diario de circulación","Comunicación individual por correo certificado","Anuncio publicado en la página web corporativa de la sociedad","Publicación en el periódico local del domicilio social"],
+    ans: 2,
+    exp: "Art. 173.1 LSC: la forma ordinaria es el anuncio en la página web corporativa. La forma supletoria (cuando no hay web) es la publicación en el BORME más un diario."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿En qué lugar debe celebrarse la junta general si los estatutos no disponen otra cosa?",
+    opts: ["En el domicilio del administrador principal","En el término municipal del domicilio social (art. 175 LSC)","En cualquier lugar del territorio nacional","En el Registro Mercantil del domicilio social"],
+    ans: 1,
+    exp: "Art. 175 LSC: la junta general se celebra en el término municipal del domicilio social, salvo que los estatutos prevean expresamente otro lugar."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "La junta general ordinaria tiene una reserva mínima de asuntos a tratar. ¿Cuáles son?",
+    opts: ["Aprobación de cuentas anuales, censura de la gestión social y aplicación del resultado","Nombramiento de administradores y aprobación de estatutos","Modificación de estatutos y aprobación de cuentas","Solo aprobación de cuentas anuales"],
+    ans: 0,
+    exp: "Art. 164 LSC: la junta ordinaria debe tratar como mínimo: aprobación de cuentas anuales del ejercicio anterior, censura de la gestión social y aplicación del resultado. Es un ámbito mínimo, no máximo."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Qué minoría de socios puede solicitar la convocatoria de una junta general extraordinaria?",
+    opts: ["Socios con el 1% del capital social","Socios con el 5% del capital social (art. 168 LSC)","Socios con el 10% del capital social","Socios con el 25% del capital social"],
+    ans: 1,
+    exp: "Art. 168 LSC: los socios que representen el 5% del capital social pueden solicitar mediante requerimiento notarial la convocatoria de una junta general extraordinaria, indicando los asuntos a tratar."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Qué quórum de asistencia se requiere en primera convocatoria para tratar asuntos ordinarios en la SA?",
+    opts: ["El 10% del capital suscrito con derecho a voto","El 25% del capital suscrito con derecho a voto (art. 193 LSC)","El 50% del capital suscrito con derecho a voto","La mayoría simple de los socios"],
+    ans: 1,
+    exp: "Art. 193 LSC (supuesto general): en primera convocatoria se exige la asistencia del 25% del capital suscrito con derecho de voto. En segunda convocatoria, cualquiera que sea el capital presente."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Cuál es el quórum reforzado de asistencia en primera convocatoria para los supuestos especiales de la SA (art. 194 LSC)?",
+    opts: ["El 25% del capital suscrito","El 33% del capital suscrito","El 50% del capital suscrito","El 66% del capital suscrito"],
+    ans: 2,
+    exp: "Art. 194 LSC: para supuestos especiales (como modificación de estatutos), se exige en primera convocatoria el 50% del capital suscrito con derecho de voto; en segunda convocatoria, el 25%."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Qué diferencia a la junta universal del régimen ordinario de convocatoria?",
+    opts: ["La junta universal solo puede tratar asuntos ordinarios","La junta universal no necesita convocatoria formal: requiere que todos los socios estén presentes y acepten el orden del día (art. 178 LSC)","La junta universal exige doble quórum de asistencia y votación","La junta universal solo puede celebrarse en la sede del Registro Mercantil"],
+    ans: 1,
+    exp: "Art. 178 LSC: la junta universal es la excepción a la exigencia de convocatoria. Para ser válida deben estar presentes todos los socios (o representantes) y todos deben aceptar la celebración y el orden del día."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿Qué causas de impugnación de acuerdos de la junta general prevé el art. 204 LSC?",
+    opts: ["Solo los acuerdos contrarios a la ley","Acuerdos contrarios a la ley, a los estatutos o que lesionen el interés social en beneficio de socios o terceros","Solo los acuerdos que causen perjuicio económico","Cualquier acuerdo adoptado sin unanimidad"],
+    ans: 1,
+    exp: "Art. 204 LSC: son impugnables los acuerdos contrarios a la ley, contrarios a los estatutos o al reglamento de la junta, y los que lesionen el interés social en beneficio de uno o más socios o de terceros (abuso de mayoría)."
+  },
+  {
+    section: "Lección 19 · La Junta General",
+    q: "¿En qué plazo antes de la junta puede un accionista de la SA solicitar información por escrito?",
+    opts: ["3 días","7 días antes de la fecha de la junta (art. 197 LSC)","15 días","Un mes"],
+    ans: 1,
+    exp: "Art. 197 LSC: en la SA, el accionista puede solicitar por escrito los informes o aclaraciones que estime precisos hasta 7 días antes de la celebración de la junta."
+  },
+
+  // ══ LECCIÓN 20 — Órgano de Administración ══
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Qué personas NO pueden ser administradores de una sociedad de capital según el art. 213 LSC?",
+    opts: ["Los menores emancipados","Los inhabilitados conforme a la Ley Concursal y los condenados por determinados delitos","Los socios no capitalistas","Los extranjeros sin residencia legal en España"],
+    ans: 1,
+    exp: "Art. 213 LSC: no pueden ser administradores los menores no emancipados e incapacitados, los inhabilitados conforme a la Ley Concursal, los condenados por ciertos delitos, quienes tengan prohibido el comercio, y los auditores de la sociedad."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Cuál es el plazo máximo de duración del cargo de administrador en la SA?",
+    opts: ["2 años","4 años","6 años (art. 221 LSC)","Sin límite temporal"],
+    ans: 2,
+    exp: "Art. 221 LSC: en la SA, el plazo de duración del cargo es el fijado en los estatutos, con un máximo de 6 años, aunque el cargo es reelegible. En la SRL, la duración es indefinida salvo previsión estatutaria."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "El cargo de administrador en la SRL tiene, como regla legal supletoria, una duración:",
+    opts: ["De 6 años, igual que la SA","De 3 años","Indefinida, salvo que los estatutos establezcan un plazo","De 1 año renovable"],
+    ans: 2,
+    exp: "Art. 221 LSC: en la SRL, el cargo de administrador dura indefinidamente, salvo que los estatutos sociales establezcan un plazo determinado."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Qué principio rige el cese de administradores en las sociedades de capital?",
+    opts: ["Irrevocabilidad durante el plazo estatutario","Revocabilidad solo por causa justa","Revocabilidad ad nutum: la junta puede cesar a los administradores libremente y en cualquier momento","Revocabilidad previa aprobación judicial"],
+    ans: 2,
+    exp: "Rige el principio de revocabilidad ad nutum: la junta general puede cesar a los administradores en cualquier momento sin necesidad de alegar causa. En la SRL, los estatutos pueden exigir mayoría cualificada (art. 223.2 LSC)."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Qué exige el art. 217 LSC sobre la retribución de los administradores?",
+    opts: ["El cargo es siempre gratuito","La retribución es libre y no requiere previsión estatutaria","El sistema de retribución debe estar determinado en los estatutos, y la cuantía máxima la fija la junta general","La retribución la fija libremente el Consejo de Administración"],
+    ans: 2,
+    exp: "Art. 217 LSC: la retribución requiere: (1) fijación del sistema en los estatutos con los conceptos retributivos; (2) la junta general fija el límite máximo de la cuantía conjunta anual."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "En la SA, cuando hay tres o más administradores con facultades conjuntas, ¿qué estructura es obligatoria?",
+    opts: ["Administradores mancomunados","Consejo de Administración","Administradores solidarios","Cualquiera de las anteriores a elección de los estatutos"],
+    ans: 1,
+    exp: "En la SA, cuando hay tres o más administradores con facultades conjuntas, es obligatorio constituir un Consejo de Administración (art. 210 LSC). En la SRL no es obligatorio."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Cuáles son los presupuestos de la responsabilidad civil de los administradores?",
+    opts: ["Solo dolo; la culpa no genera responsabilidad","Acto ilícito imputable (dolo o culpa), daño y relación de causalidad","Solo el incumplimiento de los estatutos","Cualquier pérdida sufrida por la sociedad durante su gestión"],
+    ans: 1,
+    exp: "Arts. 236 y ss. LSC: para que exista responsabilidad se requieren tres elementos: (1) acto ilícito imputable a título de dolo o culpa, (2) daño efectivo, y (3) relación de causalidad entre el acto y el daño."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Qué porcentaje del capital social necesitan los socios para ejercitar la acción social de responsabilidad subsidiaria contra los administradores?",
+    opts: ["El 1% del capital social","El 5% del capital social (art. 239 LSC)","El 10% del capital social","El 25% del capital social"],
+    ans: 1,
+    exp: "Art. 239 LSC: los socios que representen el 5% del capital social pueden ejercitar la acción social de responsabilidad cuando la junta general no adopte el acuerdo de iniciarla."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿En qué consiste la acción individual de responsabilidad (art. 241 LSC)?",
+    opts: ["La que ejercita la sociedad para resarcir daños al patrimonio social","La que ejercitan socios o terceros para resarcir el daño directo causado a ellos por actos ilícitos de los administradores","La que ejercitan los acreedores para hacer responder a los socios","La misma que la acción social, pero ejercida por la minoría"],
+    ans: 1,
+    exp: "Art. 241 LSC: la acción individual de responsabilidad la ejercitan los socios o terceros que hayan sufrido un daño directo en su propio patrimonio como consecuencia de actos ilícitos de los administradores."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Qué es el 'administrador de hecho'?",
+    opts: ["El administrador nombrado sin cumplir los requisitos formales del cargo","Tanto el administrador aparente (actúa públicamente como tal sin serlo) como el oculto (da instrucciones a los formales); ambos quedan sujetos al régimen de responsabilidad","El administrador nombrado provisionalmente por el Registro Mercantil","El socio mayoritario que controla de facto la sociedad"],
+    ans: 1,
+    exp: "Art. 236 LSC: el administrador de hecho comprende el administrador aparente (que actúa como tal sin serlo formalmente) y el oculto (quien da instrucciones a los administradores formales). Ambos responden como los administradores de derecho."
+  },
+  {
+    section: "Lección 20 · Órgano de Administración",
+    q: "¿Cuántas veces al año como mínimo debe reunirse el Consejo de Administración?",
+    opts: ["Una vez al año","Dos veces al año","Al menos una vez al trimestre (art. 245 LSC)","Siempre que lo solicite cualquier consejero"],
+    ans: 2,
+    exp: "Art. 245 LSC: el Consejo de Administración debe reunirse al menos una vez al trimestre. Su funcionamiento es colegiado y sus acuerdos se adoptan por mayoría."
+  },
+
+  // ══ LECCIÓN 22 — Modificación de estatutos y capital ══
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿A quién corresponde la competencia para modificar los estatutos sociales en las sociedades de capital?",
+    opts: ["Al órgano de administración, salvo en casos excepcionales","A la junta general, de forma exclusiva y excluyente (art. 285.1 LSC)","Al Registro Mercantil mediante resolución registral","A los socios mayoritarios sin necesidad de junta"],
+    ans: 1,
+    exp: "Art. 285.1 LSC: la modificación de estatutos es competencia exclusiva y excluyente de la junta general, salvo las excepciones legales (cambio de domicilio dentro del territorio nacional y capital autorizado en SA)."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "En la SA, ¿qué requisito adicional exige la convocatoria cuando se va a tratar una modificación de estatutos?",
+    opts: ["Publicación de la convocatoria en el BORME con 2 meses de antelación","Indicación del derecho del socio a examinar el texto de la propuesta e informe justificativo, o a solicitar su entrega gratuita","Obtener la aprobación previa del Registro Mercantil","Unanimidad de todos los socios para convocar la junta"],
+    ans: 1,
+    exp: "Arts. 286-287 LSC: en las modificaciones estatutarias, la convocatoria debe mencionar expresamente el derecho de los socios a examinar el texto de la propuesta y el informe de justificación, o a solicitar su entrega gratuita."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿Cuáles son las dos modalidades básicas de aumento de capital (por la técnica empleada)?",
+    opts: ["Aumento por reservas y aumento por aportaciones","Emisión de nuevas acciones/participaciones, o aumento del valor nominal de las existentes","Aumento dinerario y aumento no dinerario","Aumento voluntario y aumento obligatorio"],
+    ans: 1,
+    exp: "Las dos modalidades técnicas de aumento son: (1) emisión de nuevas acciones o creación de nuevas participaciones; (2) aumento del valor nominal de las acciones o participaciones existentes."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "El aumento de capital 'nominal' o 'contable' (con cargo a reservas) se diferencia del 'efectivo' porque:",
+    opts: ["No requiere acuerdo de la junta general","No supone entrada de nuevos recursos económicos en el patrimonio; simplemente se movilizan reservas o beneficios ya existentes","Solo puede hacerlo la SA, no la SRL","Reduce el número de acciones en circulación"],
+    ans: 1,
+    exp: "El aumento nominal no supone entrada de nuevos recursos: transforma reservas disponibles, primas de emisión o reserva legal en capital social. No hay aportaciones nuevas; solo una reclasificación contable."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿En qué supuestos de aumento de capital existe derecho de suscripción/asunción preferente?",
+    opts: ["En todos los aumentos de capital sin excepción","En los aumentos con emisión de nuevas acciones/participaciones con cargo a aportaciones dinerarias (con excepciones)","Solo en los aumentos con cargo a reservas","Solo cuando lo prevean expresamente los estatutos"],
+    ans: 1,
+    exp: "Art. 304 LSC: el derecho de preferencia existe en los aumentos con emisión de nuevas acciones/participaciones contra aportaciones dinerarias. No procede en los aumentos por absorción, conversión de obligaciones o con cargo a reservas."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿Cuál es la finalidad del derecho de suscripción preferente en los aumentos de capital?",
+    opts: ["Proteger a los acreedores de la sociedad","Proteger a los socios existentes de la dilución de su participación porcentual en el capital","Facilitar la entrada de nuevos socios inversores","Evitar que el capital social supere el patrimonio neto"],
+    ans: 1,
+    exp: "El derecho de preferencia protege a los socios existentes de la dilución que supondría la emisión de nuevas acciones/participaciones a favor de terceros, permitiéndoles mantener su porcentaje de participación."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿Cuáles son las finalidades de la reducción efectiva del capital social?",
+    opts: ["Dotar reservas voluntarias o restablecer el equilibrio patrimonial","Devolver aportaciones a los socios y/o condonar desembolsos pendientes (SA)","Aumentar el valor nominal de cada acción","Solo sanear pérdidas acumuladas"],
+    ans: 1,
+    exp: "La reducción efectiva persigue devolver aportaciones a los socios (capital sobredimensionado) o condonar desembolsos pendientes en la SA. La reducción nominal busca dotar reservas o restablecer el equilibrio capital/patrimonio."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿Qué mecanismo protege a los acreedores en la reducción efectiva de capital de la SA?",
+    opts: ["La responsabilidad solidaria de los socios","El derecho de oposición de los acreedores durante 1 mes (art. 334 LSC)","La autorización previa del Registro Mercantil","La aprobación del auditor de cuentas"],
+    ans: 1,
+    exp: "Art. 334 LSC: en la SA, los acreedores cuyos créditos hayan nacido antes del último anuncio del acuerdo y no hayan vencido tienen derecho de oposición durante 1 mes, lo que impide ejecutar la reducción hasta garantizar su crédito."
+  },
+  {
+    section: "Lección 22 · Modificación Estatutaria y Alteraciones del Capital",
+    q: "¿Qué es la 'operación acordeón' en el Derecho de sociedades?",
+    opts: ["Una reducción de capital sin simultáneo aumento","La reducción y el aumento de capital simultáneos (arts. 343-345 LSC), que suele emplearse para sanear pérdidas y captar nuevos recursos al mismo tiempo","Una fusión por absorción entre sociedades del mismo grupo","Un aumento de capital solo con cargo a reservas"],
+    ans: 1,
+    exp: "Arts. 343-345 LSC: la operación acordeón consiste en acordar simultáneamente la reducción y el aumento de capital. La eficacia de la reducción queda condicionada a la ejecución del aumento. No cabe excluir el derecho de preferencia."
+  },
+
+  // ══ LECCIÓN 24 — Disolución y liquidación ══
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Cuál es el efecto principal de la disolución de la sociedad de capital?",
+    opts: ["La extinción inmediata de la personalidad jurídica","La apertura de la fase de liquidación, manteniéndose la personalidad jurídica","El cese automático de todos los administradores sin sustitución","La transmisión del patrimonio a los socios de forma proporcional"],
+    ans: 1,
+    exp: "Art. 371 LSC: la disolución abre la fase de liquidación. La personalidad jurídica se mantiene durante toda la liquidación. Los administradores son sustituidos por los liquidadores."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Cuándo se produce la disolución 'de pleno derecho' (ipso iure) de la sociedad por transcurso del plazo?",
+    opts: ["Cuando la sociedad lleva 10 años sin actividad","Al transcurrir el término de duración fijado en los estatutos (art. 360 LSC)","Cuando el patrimonio neto cae por debajo del capital social","Al cumplirse el primer año desde la última junta general"],
+    ans: 1,
+    exp: "Art. 360 LSC: la disolución de pleno derecho opera, entre otros supuestos, por el transcurso del término de duración estatutario, sin necesidad de acuerdo de junta ni resolución judicial."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Cuál de las siguientes es causa de disolución por concurrencia (art. 363 LSC) que requiere constatar por acuerdo de junta o resolución judicial?",
+    opts: ["El transcurso del término estatutario de duración","Las pérdidas que reducen el patrimonio neto a menos de la mitad del capital social","El transcurso de un año desde el acuerdo de aumento de capital sin ejecutarse","La apertura de la fase de liquidación en el concurso"],
+    ans: 1,
+    exp: "Art. 363.1.d) LSC: las pérdidas que dejan el patrimonio neto por debajo de la mitad del capital social son causa del art. 363, que requiere que la junta la constate o, en su defecto, resolución judicial."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "Si los administradores no convocan la junta para adoptar el acuerdo de disolución ante la concurrencia de una causa legal, ¿qué consecuencia personal tienen?",
+    opts: ["Solo reciben una sanción administrativa del Registro Mercantil","Responden solidaria e ilimitadamente de las deudas sociales posteriores a la causa de disolución (art. 367 LSC)","Quedan automáticamente suspendidos en sus funciones","Se les impone una multa civil determinada por el juez"],
+    ans: 1,
+    exp: "Art. 367 LSC: los administradores que incumplan el deber de convocar la junta o solicitar la disolución judicial responden personal y solidariamente de las obligaciones sociales posteriores al acaecimiento de la causa de disolución."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Qué expresión debe incluir la denominación social de una sociedad disuelta durante la fase de liquidación?",
+    opts: ["'Sociedad en concurso'","'En liquidación' (art. 371.2 LSC)","'Sociedad extinguida'","'En proceso de cierre'"],
+    ans: 1,
+    exp: "Art. 371.2 LSC: una vez abierta la liquidación, la sociedad debe añadir a su denominación la expresión 'en liquidación', para advertir a los terceros del cambio de situación."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Qué ocurre con los administradores cuando se abre la fase de liquidación?",
+    opts: ["Continúan ejerciendo sus funciones sin cambio alguno","Cesan y son sustituidos por los liquidadores, que asumen la gestión y representación de la sociedad","Pasan a ser liquidadores automáticamente","Son designados como interventores de la liquidación"],
+    ans: 1,
+    exp: "Art. 374 LSC: al abrirse la liquidación, los administradores cesan en sus funciones de gestión ordinaria y son sustituidos por los liquidadores, que se convierten en el nuevo órgano de gestión y representación."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Cuáles son las principales operaciones de liquidación que deben realizar los liquidadores?",
+    opts: ["Solo distribuir el patrimonio entre los socios","Conservar el patrimonio, concluir operaciones pendientes, cobrar créditos, pagar deudas y enajenar bienes sociales (arts. 383-390 LSC)","Solo vender los activos de la sociedad","Solo pagar a los acreedores con cargo al capital social"],
+    ans: 1,
+    exp: "Arts. 383-390 LSC: los liquidadores deben conservar el patrimonio, concluir operaciones pendientes, realizar nuevas necesarias para la liquidación, cobrar créditos, pagar deudas sociales y enajenar bienes."
+  },
+  {
+    section: "Lección 24 · Disolución, Liquidación y Extinción",
+    q: "¿Es posible la reactivación de una sociedad disuelta?",
+    opts: ["No, la disolución es siempre irreversible","Sí, si desaparece la causa de disolución, la junta acuerda la reactivación con quórum reforzado y el patrimonio contable no es inferior al capital (art. 370 LSC)","Solo si ningún acreedor se opone","Solo en las SA, no en las SRL"],
+    ans: 1,
+    exp: "Art. 370 LSC: la reactivación es posible si desaparece la causa de disolución, la junta lo acuerda con quórum de modificación de estatutos, no ha comenzado el pago de la cuota de liquidación y el patrimonio contable no es inferior al capital."
+  },
+
+  // ══ LECCIÓN 25 — Modificaciones estructurales ══
+  {
+    section: "Lección 25 · Modificaciones Estructurales",
+    q: "¿Cuál es el rasgo esencial de la transformación societaria?",
+    opts: ["La sociedad se disuelve y se constituye una nueva sociedad","La sociedad abandona su tipo social y adopta otro manteniendo su personalidad jurídica sin liquidar su patrimonio","Los socios se transfieren a otra sociedad preexistente","Se produce una fusión con otra sociedad del mismo tipo"],
+    ans: 1,
+    exp: "La transformación implica que la sociedad cambia de tipo social pero mantiene la continuidad de su personalidad jurídica. No hay disolución ni transferencia patrimonial; el patrimonio permanece íntegro."
+  },
+  {
+    section: "Lección 25 · Modificaciones Estructurales",
+    q: "Tras una transformación que implica asunción de responsabilidad ilimitada, ¿durante cuánto tiempo subsiste la responsabilidad de quienes respondían de forma ilimitada antes de la transformación?",
+    opts: ["1 año","2 años","5 años (salvo consentimiento expreso de los acreedores)","10 años"],
+    ans: 2,
+    exp: "Art. 32 RDL 5/2023: la responsabilidad ilimitada de quienes respondían personalmente antes de la transformación subsiste durante 5 años, salvo que los acreedores hayan consentido expresamente la transformación."
+  },
+  {
+    section: "Lección 25 · Modificaciones Estructurales",
+    q: "¿Qué es la cesión global de activo y pasivo?",
+    opts: ["Una forma de fusión por absorción entre dos SA","La transmisión en bloque de todo el patrimonio de la cedente a una o varias cesionarias, que asumen todas sus deudas","La reducción simultánea de capital y patrimonio","La escisión total del patrimonio social"],
+    ans: 1,
+    exp: "La cesión global implica la transmisión en bloque de la totalidad del patrimonio de la sociedad cedente a una o varias cesionarias, que asumen solidariamente las deudas. Requiere acuerdo de la junta de la cedente."
+  },
+  {
+    section: "Lección 25 · Modificaciones Estructurales",
+    q: "¿Cuál es la eficacia de la inscripción de la transformación en el Registro Mercantil?",
+    opts: ["Meramente declarativa","Constitutiva: la transformación produce efectos desde la inscripción (art. 31 RDL 5/2023)","Solo produce efectos frente a terceros, no entre socios","Declarativa para la sociedad y constitutiva para los socios"],
+    ans: 1,
+    exp: "Art. 31 RDL 5/2023: la inscripción de la transformación en el Registro Mercantil tiene eficacia constitutiva. La transformación no produce efectos hasta que queda inscrita."
+  },
+
+  // ══ LECCIÓN 26 — Sociedades mercantiles especiales ══
+  {
+    section: "Lección 26 · Sociedades Mercantiles Especiales",
+    q: "¿Qué modalidades de unipersonalidad reconoce la LSC en las sociedades de capital?",
+    opts: ["Solo la unipersonalidad originaria","Originaria (desde la constitución) y sobrevenida (por concentración posterior del capital en un único socio), según el art. 12 LSC","Solo la unipersonalidad sobrevenida","La LSC no reconoce la sociedad unipersonal"],
+    ans: 1,
+    exp: "Art. 12 LSC: existen dos modalidades. La originaria, cuando la sociedad se constituye con un único socio desde el inicio. La sobrevenida, cuando las participaciones/acciones se concentran en un único titular durante la vida social."
+  },
+  {
+    section: "Lección 26 · Sociedades Mercantiles Especiales",
+    q: "¿Qué consecuencia tiene el incumplimiento del deber de publicidad registral de la unipersonalidad sobrevenida?",
+    opts: ["La sociedad se disuelve automáticamente","El socio único responde personal, ilimitada y solidariamente de las deudas sociales contraídas durante ese período (art. 14 LSC)","Solo se impone una multa administrativa al administrador","La sociedad pierde su personalidad jurídica"],
+    ans: 1,
+    exp: "Art. 14 LSC: si no se inscribe la situación de unipersonalidad sobrevenida en el plazo legal, el socio único responde personal, ilimitada y solidariamente de las deudas sociales contraídas durante ese período."
+  },
+  {
+    section: "Lección 26 · Sociedades Mercantiles Especiales",
+    q: "En la sociedad unipersonal, ¿cómo se adoptan las decisiones que corresponden a la junta general?",
+    opts: ["Mediante acuerdo del órgano de administración","Las adopta el socio único mediante declaraciones de voluntad unilateral, que deben constar en acta y ser ejecutadas por el órgano de administración (art. 15 LSC)","Mediante resolución judicial","Requieren la presencia de un notario público"],
+    ans: 1,
+    exp: "Art. 15 LSC: en la sociedad unipersonal, el socio único ejerce las competencias de la junta general mediante declaraciones de voluntad que deben constar en acta y ejecutarse por el órgano de administración."
+  },
+  {
+    section: "Lección 26 · Sociedades Mercantiles Especiales",
+    q: "¿Qué requisitos debe cumplir la contratación del socio único con su sociedad unipersonal para ser oponible frente a la sociedad en caso de concurso?",
+    opts: ["Solo requiere acuerdo del órgano de administración","Debe constar por escrito, inscribirse en el libro-registro de contratos y referenciarse en la memoria de las cuentas anuales (art. 16 LSC)","Requiere autorización judicial previa","Solo requiere la firma del socio y el administrador"],
+    ans: 1,
+    exp: "Art. 16 LSC: los contratos del socio único con la sociedad deben constar por escrito o en la forma documental que exija su naturaleza, inscribirse en el libro-registro y referenciarse en la memoria anual. Su incumplimiento priva de eficacia al contrato frente a la sociedad en concurso."
+  },
+
+  // ══ PREGUNTAS TRANSVERSALES Y DE APLICACIÓN ══
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Una SA publica la convocatoria de su junta general el 1 de mayo para celebrarla el 20 de mayo. ¿Es válida la convocatoria?",
+    opts: ["Sí, porque el plazo mínimo es de 15 días","No, porque la SA exige al menos un mes de antelación (art. 176 LSC)","Sí, si el orden del día solo incluye asuntos ordinarios","No, porque la convocatoria debe publicarse en el BORME"],
+    ans: 1,
+    exp: "Art. 176 LSC: la SA exige un mínimo de un mes de antelación entre la publicación y la celebración. 19 días es claramente insuficiente, lo que invalida la convocatoria."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Una SRL tiene un patrimonio neto de 45.000 € y un capital social de 100.000 €. ¿En qué situación se encuentra?",
+    opts: ["Situación normal: el patrimonio supera la mitad del capital","Incursa en causa de disolución: el patrimonio neto es inferior a la mitad del capital (art. 363.1.d) LSC)","Obligada a reducir capital, pero sin causa de disolución","Obligada a aumentar capital de forma inmediata"],
+    ans: 1,
+    exp: "Art. 363.1.d) LSC: existe causa de disolución cuando las pérdidas reducen el patrimonio neto a menos de la mitad del capital social. 45.000 < 50.000 (mitad de 100.000), por lo que hay causa de disolución."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Un administrador de una SRL adopta un acuerdo contrario a los estatutos que causa un daño económico a la sociedad. ¿Qué presunción establece la ley respecto a su culpabilidad?",
+    opts: ["Se presume la buena fe del administrador","Existe una presunción iuris tantum de culpabilidad cuando el acto es contrario a la ley o a los estatutos (art. 236 LSC)","No existe presunción; la sociedad debe probar el dolo","Se presume la culpa únicamente cuando hay dolo acreditado"],
+    ans: 1,
+    exp: "Art. 236 LSC: cuando el acto del administrador sea contrario a la ley o a los estatutos, la ley establece una presunción iuris tantum de culpabilidad, que admite prueba en contrario."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Los estatutos de una SRL prevén que el cargo de administrador sea retribuido 'en los términos que decida cada año la junta'. ¿Es válida esa cláusula?",
+    opts: ["Sí, la junta es soberana en fijar la retribución","No, porque los estatutos deben determinar el sistema o concepto de retribución; no cabe una remisión en blanco a la junta (art. 217 LSC)","Sí, siempre que la junta decida antes del inicio del ejercicio","No, porque solo el Consejo puede fijar la retribución"],
+    ans: 1,
+    exp: "Art. 217 LSC: la ley exige que los estatutos determinen el sistema de retribución con los conceptos retributivos aplicables. No basta con remitir en blanco a la junta; la cuantía máxima sí puede fijarla la junta, pero el sistema debe constar estatutariamente."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Una SRL decide aumentar su capital mediante la emisión de nuevas participaciones con cargo a aportaciones dinerarias. ¿Tienen los socios existentes algún derecho frente a ese aumento?",
+    opts: ["No, en la SRL no existe derecho de preferencia","Sí, tienen derecho de asunción preferente en proporción a su participación (art. 304 LSC)","Solo los socios con más del 5% del capital tienen ese derecho","El derecho corresponde solo a los socios fundadores"],
+    ans: 1,
+    exp: "Art. 304 LSC: en los aumentos con emisión de nuevas participaciones con cargo a aportaciones dinerarias, todos los socios tienen derecho de asunción preferente proporcional a su participación, con un plazo mínimo de un mes."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Puede ser administrador de una SRL una persona jurídica?",
+    opts: ["No; solo personas físicas pueden ser administradores","Sí, conforme al art. 212 LSC, aunque debe designar una persona física para ejercer las funciones","Sí, pero solo si es una SA cotizada","Solo si lo permiten expresamente los estatutos"],
+    ans: 1,
+    exp: "Art. 212 y 212 bis LSC: las personas jurídicas pueden ser administradoras. Deben designar una persona física representante para ejercer las funciones del cargo. La revocación del representante no produce efecto hasta designar uno nuevo."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Qué norma regula las modificaciones estructurales de las sociedades mercantiles desde 2023?",
+    opts: ["La Ley 3/2009 de Modificaciones Estructurales","El Real Decreto-ley 5/2023, de 28 de junio (en vigor desde el 29 de julio de 2023)","La LSC en sus arts. 220 y ss.","El Código de Comercio, arts. 200 y ss."],
+    ans: 1,
+    exp: "El RDL 5/2023, de 28 de junio (en vigor desde 29 julio 2023), derogó la Ley 3/2009 y constituye actualmente el marco normativo de referencia para las modificaciones estructurales."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Una sociedad comanditaria presenta como candidato a administrador a un socio comanditario. ¿Es posible?",
+    opts: ["Sí, con el consentimiento de los socios colectivos","No; el art. 148 Ccom prohíbe expresamente a los socios comanditarios realizar cualquier actividad de administración","Sí, si actúa como apoderado especial","Solo si no tiene participación mayoritaria en el capital"],
+    ans: 1,
+    exp: "Art. 148 Ccom: los socios comanditarios tienen expresamente prohibida cualquier actividad de administración, ni siquiera como apoderados generales o especiales. Es una prohibición absoluta."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Cuál es la diferencia entre la acción social y la acción individual de responsabilidad de los administradores?",
+    opts: ["No hay diferencia práctica entre ambas","La acción social resarce daños al patrimonio social; la acción individual resarce daños directos al patrimonio de socios o terceros","La acción social la ejerce la minoría; la individual solo los socios mayoritarios","La acción individual solo procede cuando la acción social ha sido desestimada"],
+    ans: 1,
+    exp: "La acción social (art. 238 LSC) repara el daño sufrido por el patrimonio de la sociedad. La acción individual (art. 241 LSC) repara el daño directo sufrido por socios o terceros en su propio patrimonio como consecuencia de actos ilícitos de los administradores."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "Unas acciones de SA son emitidas 'con prima'. ¿Qué significa esto?",
+    opts: ["Que el precio de emisión es inferior al valor nominal (prohibido)","Que el precio de emisión es superior al valor nominal, incorporando así un sobreprecio (art. 298 LSC)","Que las acciones se emiten de forma gratuita para los accionistas","Que las acciones tienen privilegios especiales de voto"],
+    ans: 1,
+    exp: "La emisión con prima significa que el precio de suscripción es superior al valor nominal. Está permitida (art. 298 LSC) y sirve para compensar a los socios existentes por el valor que ya tiene la sociedad. Lo que está prohibido es la emisión 'bajo par' (precio inferior al nominal)."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "La SA Q tiene un patrimonio neto de 120.000 € y un capital social de 200.000 €. ¿Existe causa de disolución?",
+    opts: ["No, porque el patrimonio es positivo","Sí, porque el patrimonio neto (120.000) es inferior a los 2/3 del capital (133.333), aunque no llega a la mitad","Sí, porque el patrimonio es inferior al capital","No existe causa de disolución en ningún caso"],
+    ans: 0,
+    exp: "Art. 363.1.d) LSC: la causa de disolución requiere que el patrimonio neto sea inferior a la mitad del capital (100.000). 120.000 > 100.000, por lo que NO hay causa de disolución, aunque sí puede haber obligación de reducción de capital en SA si cae por debajo de 2/3 y transcurre un ejercicio (art. 327 LSC)."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Qué es la 'junta especial' en la SA y cuándo se convoca?",
+    opts: ["Una junta extraordinaria con quórum reforzado","Una junta formada solo por los titulares de una clase de acciones, para aprobar una modificación estatutaria que perjudica sus derechos (art. 293 LSC)","Una junta convocada judicialmente por el Registro Mercantil","Una junta para tratar exclusivamente la renovación del Consejo de Administración"],
+    ans: 1,
+    exp: "Art. 293 LSC: la junta especial es la formada por los titulares de una clase de acciones cuyos derechos resulten perjudicados por una modificación estatutaria. Además del acuerdo de la junta general, se requiere el acuerdo mayoritario de esa clase en junta especial."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Puede la SRL tener más de dos administradores mancomunados sin constituir un Consejo de Administración?",
+    opts: ["No; con tres o más mancomunados es obligatorio el Consejo","Sí; en la SRL se admiten más de dos administradores conjuntos sin que sea obligatorio constituir Consejo de Administración","Solo si los estatutos prevén expresamente esa posibilidad con un máximo de cuatro","Solo la SA puede tener Consejo de Administración"],
+    ans: 1,
+    exp: "En la SRL, la ley admite más de dos administradores con facultades conjuntas (mancomunados) sin obligación de constituir Consejo de Administración. En la SA, tres o más administradores conjuntos obligan a constituir Consejo (art. 210 LSC)."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Qué plazo tiene la junta general ordinaria para celebrarse desde el inicio de cada ejercicio?",
+    opts: ["3 meses","6 meses (art. 164 LSC)","12 meses","No existe plazo legal; es solo recomendable"],
+    ans: 1,
+    exp: "Art. 164 LSC: la junta general ordinaria debe celebrarse necesariamente dentro de los primeros seis meses de cada ejercicio social para censurar la gestión, aprobar las cuentas y resolver sobre el resultado."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "En la reducción de capital de una SRL, ¿cuál es el mecanismo de protección de los acreedores previsto legalmente?",
+    opts: ["El derecho de oposición idéntico al de la SA","La responsabilidad personal y solidaria de los socios que recibieron la devolución de aportaciones, durante 5 años (art. 331 LSC)","La constitución de una reserva indisponible equivalente a la reducción","La previa autorización notarial de la reducción"],
+    ans: 1,
+    exp: "Art. 331 LSC: en la SRL, los socios que hayan recibido la devolución de aportaciones responden personal y solidariamente frente a los acreedores anteriores por el importe devuelto. Los estatutos pueden optar por un derecho de oposición (art. 333 LSC)."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Qué porcentaje mínimo del capital debe desembolsarse tras un aumento de capital en la SA?",
+    opts: ["El 10% del capital resultante","Al menos el 25% de cada nueva acción tras el aumento","El 50% del importe del aumento","El 100% del importe del aumento"],
+    ans: 1,
+    exp: "En la SA, el principio de correspondencia mínima exige que, tras el aumento, cada nueva acción esté desembolsada al menos en un 25% de su valor nominal. En la SRL, el desembolso debe ser íntegro."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿En qué supuesto puede el órgano de administración de una SA, sin acuerdo previo de la junta general, cambiar el domicilio social dentro del territorio nacional?",
+    opts: ["Nunca; el domicilio siempre requiere acuerdo de junta","Cuando los estatutos no dispongan lo contrario (art. 285.2 LSC)","Solo si el cambio es dentro del mismo municipio","Solo si lo aprueban los 2/3 del Consejo de Administración"],
+    ans: 1,
+    exp: "Art. 285.2 LSC: el cambio de domicilio social dentro del territorio nacional es una excepción a la competencia exclusiva de la junta en modificación estatutaria. Puede decidirlo el órgano de administración salvo que los estatutos dispongan lo contrario."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "El 'complemento de la convocatoria' en la SA (art. 172 LSC) permite a la minoría de accionistas añadir puntos al orden del día. ¿En qué plazo debe publicarse el complemento para que su omisión no cause la nulidad de la junta?",
+    opts: ["5 días antes de la junta","15 días antes de la junta","Un mes antes de la junta","En la misma fecha de la convocatoria original"],
+    ans: 1,
+    exp: "Art. 172 LSC: la minoría debe comunicar su solicitud de complemento en los 5 días siguientes a la publicación de la convocatoria, y el complemento debe publicarse 15 días antes de la junta. La falta de publicación determina la nulidad de la junta."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Es posible que los acuerdos impugnables de la junta queden saneados?",
+    opts: ["No; una vez adoptado un acuerdo ilegal, es nulo para siempre","Sí; la impugnación no cabe cuando el acuerdo haya sido dejado sin efecto o sustituido por otro (art. 204 LSC)","Solo si la impugnación es retirada por el demandante","Solo en las SA, no en las SRL"],
+    ans: 1,
+    exp: "Art. 204 LSC: la impugnación no procede cuando el acuerdo impugnado ha sido dejado sin efecto o sustituido válidamente por otro. Tampoco por infracciones meramente procedimentales (salvo forma y plazo de convocatoria, constitución y mayorías)."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Puede una SRL con capital social de 1 euro operar en el mercado?",
+    opts: ["No; el capital mínimo de cualquier SRL es de 3.000 €","Sí, mediante el régimen especial de SRL con capital inferior al mínimo (art. 4 LSC), sujeto a normas especiales hasta alcanzar los 3.000 €","Solo si el objeto social es no lucrativo","Solo en los primeros 6 meses desde la constitución"],
+    ans: 1,
+    exp: "Art. 4 LSC: existe un régimen especial que permite constituir una SRL con capital inferior a 3.000 € (con mínimo de 1 €), sujeta a normas especiales (como limitaciones en la distribución de dividendos) hasta que el capital alcance el mínimo general."
+  },
+  {
+    section: "Preguntas Transversales y de Aplicación",
+    q: "¿Cuál de los siguientes NO es un deber concreto derivado del deber de lealtad de los administradores?",
+    opts: ["Deber de secreto","Abstención en situaciones de conflicto de interés","Prohibición de competencia con la sociedad","Obligación de obtener el máximo beneficio posible para la sociedad"],
+    ans: 3,
+    exp: "Art. 228 LSC describe los deberes concretos del deber de lealtad: secreto, abstención en conflictos de interés, no vinculación a terceros, evitar conflictos de interés y no competir con la sociedad. La 'maximización del beneficio' no es un deber legal específico de lealtad."
+  }
+];
+
+// ── STATE ──
+let answered = 0, correct = 0, wrong = 0;
+const total = QUESTIONS.length;
+let userAnswers = new Array(total).fill(null);
+
+// ── RENDER ──
+function render() {
+  const main = document.getElementById('quiz-main');
+  main.innerHTML = '';
+  let currentSection = '';
+
+  QUESTIONS.forEach((q, qi) => {
+    if (q.section !== currentSection) {
+      currentSection = q.section;
+      const sh = document.createElement('div');
+      sh.className = 'section-header';
+      sh.innerHTML = `<div class="section-label">${q.section}</div>`;
+      main.appendChild(sh);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = `card-${qi}`;
+
+    const letters = ['A','B','C','D'];
+    card.innerHTML = `
+      <div class="question-num">Pregunta ${qi+1} de ${total}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options" id="opts-${qi}">
+        ${q.opts.map((opt, oi) => `
+          <div class="option" id="opt-${qi}-${oi}" onclick="selectAnswer(${qi},${oi})">
+            <span class="option-letter">${letters[oi]}</span>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb-${qi}"></div>
+    `;
+    main.appendChild(card);
+  });
+}
+
+// ── SELECT ANSWER ──
+function selectAnswer(qi, oi) {
+  if (userAnswers[qi] !== null) return; // already answered
+
+  userAnswers[qi] = oi;
+  answered++;
+  const isCorrect = oi === QUESTIONS[qi].ans;
+  if (isCorrect) correct++; else wrong++;
+
+  // Style options
+  const allOpts = document.querySelectorAll(`#opts-${qi} .option`);
+  allOpts.forEach(o => o.style.cursor = 'default');
+
+  const selectedOpt = document.getElementById(`opt-${qi}-${oi}`);
+  const correctOpt = document.getElementById(`opt-${qi}-${QUESTIONS[qi].ans}`);
+
+  if (isCorrect) {
+    selectedOpt.classList.add('correct-answer');
+  } else {
+    selectedOpt.classList.add('wrong-answer');
+    correctOpt.classList.add('correct-answer');
+  }
+
+  // Feedback
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.textContent = (isCorrect ? '✓ Correcto. ' : '✗ Incorrecto. ') + QUESTIONS[qi].exp;
+  fb.className = `feedback show ${isCorrect ? 'ok' : 'bad'}`;
+
+  // Card border
+  const card = document.getElementById(`card-${qi}`);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  updateScore();
+
+  if (answered === total) showResults();
+}
+
+// ── SCORE ──
+function updateScore() {
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent = wrong;
+  document.getElementById('sc-pending').textContent = total - answered;
+  const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  document.getElementById('sc-pct').textContent = answered > 0 ? `${pct}%` : '—';
+  document.getElementById('progress-bar').style.width = `${(answered/total)*100}%`;
+}
+
+// ── RESULTS ──
+function showResults() {
+  const pct = Math.round((correct / total) * 100);
+  let grade, emoji;
+  if (pct >= 90) { grade = 'Sobresaliente'; emoji = '🏆'; }
+  else if (pct >= 70) { grade = 'Notable'; emoji = '⭐'; }
+  else if (pct >= 50) { grade = 'Aprobado'; emoji = '✓'; }
+  else { grade = 'Suspenso'; emoji = '📚'; }
+
+  const panel = document.getElementById('results-panel');
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div style="font-size:3rem;margin-bottom:.5rem">${emoji}</div>
+    <h2>Resultado final</h2>
+    <div class="grade">${pct}%</div>
+    <p>${correct} correctas de ${total} · ${grade}</p>
+    <button id="restart-btn" onclick="restart()">Reiniciar test</button>
+  `;
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── RESTART ──
+function restart() {
+  answered = 0; correct = 0; wrong = 0;
+  userAnswers = new Array(total).fill(null);
+  document.getElementById('results-panel').style.display = 'none';
+  updateScore();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── ANSWER SHEET ──
+function buildAnswerSheet() {
+  const list = document.getElementById('answer-list');
+  const letters = ['A','B','C','D'];
+  QUESTIONS.forEach((q, i) => {
+    const row = document.createElement('div');
+    row.className = 'answer-row';
+    row.innerHTML = `
+      <span class="answer-num">${i+1}.</span>
+      <span style="flex:1;color:#555">${q.q.substring(0,80)}…</span>
+      <span class="answer-correct" style="margin-left:.5rem">→ ${letters[q.ans]}</span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ── INIT ──
+document.getElementById('results-panel') || document.querySelector('main').insertAdjacentHTML('afterend','<div id="results-panel"></div>');
+render();
+buildAnswerSheet();
+updateScore();
+</script>
+
+<!-- Results panel placeholder (created in JS if not present) -->
+<div id="results-panel" style="display:none"></div>
+
+</body>
+</html>
